@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Birthday Letter</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+overflow:hidden;
+font-family:'Segoe UI',sans-serif;
+background: radial-gradient(circle at bottom,#061E29,#02090d);
+color:#F3F4F4;
+display:flex;
+align-items:center;
+justify-content:center;
+perspective:800px;
+}
+
+/* stars */
+
+.star{
+position:absolute;
+width:2px;
+height:2px;
+background:white;
+border-radius:50%;
+opacity:0.8;
+transition: transform 0.4s ease;
+}
+
+.glowStar{
+position:absolute;
+width:4px;
+height:4px;
+background:#5F9598;
+border-radius:50%;
+box-shadow:0 0 10px #5F9598,0 0 25px #5F9598;
+transition: transform 0.4s ease;
+}
+
+/* shooting stars */
+
+.shooting{
+position:absolute;
+width:2px;
+height:120px;
+background:linear-gradient(white,transparent);
+transform:rotate(45deg);
+opacity:0;
+animation:shoot 6s linear infinite;
+}
+
+@keyframes shoot{
+0%{transform:translate(0,0) rotate(45deg);opacity:1;}
+100%{transform:translate(-900px,900px) rotate(45deg);opacity:0;}
+}
+
+/* sparkle burst */
+
+.spark{
+position:absolute;
+width:4px;
+height:4px;
+background:white;
+border-radius:50%;
+pointer-events:none;
+animation:spark 0.8s linear forwards;
+}
+
+@keyframes spark{
+0%{transform:translate(0,0);opacity:1;}
+100%{transform:translate(var(--x),var(--y));opacity:0;}
+}
+
+/* canvas */
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+}
+
+/* card */
+
+.section{
+display:none;
+max-width:900px;
+padding:85px;
+border-radius:30px;
+background:rgba(29,84,109,0.25);
+backdrop-filter:blur(18px);
+border:1px solid rgba(95,149,152,0.35);
+box-shadow:0 0 70px rgba(95,149,152,0.40);
+text-align:center;
+animation:fade 1.6s ease;
+}
+
+.active{
+display:block;
+}
+
+@keyframes fade{
+0%{
+opacity:0;
+transform:translateY(60px) scale(0.96);
+}
+100%{
+opacity:1;
+transform:translateY(0) scale(1);
+}
+}
+
+/* text */
+
+p{
+font-size:20px;
+line-height:1.8;
+}
+
+/* emoji */
+
+.emoji{
+font-size:85px;
+margin-bottom:10px;
+}
+
+/* envelope */
+
+.envelope{
+width:160px;
+height:110px;
+background:#5F9598;
+margin:auto;
+position:relative;
+cursor:pointer;
+border-radius:6px;
+transform-style:preserve-3d;
+transition:transform 0.6s;
+}
+
+.envelope:hover{
+transform:scale(1.05);
+}
+
+.envelope:before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:0;
+height:0;
+border-left:80px solid transparent;
+border-right:80px solid transparent;
+border-top:55px solid #407377;
+transition:0.8s;
+transform-origin:top;
+}
+
+.envelope.open:before{
+transform:rotateX(180deg);
+}
+
+/* typing */
+
+.typing{
+border-right:2px solid #5F9598;
+white-space:nowrap;
+overflow:hidden;
+font-size:20px;
+}
+
+/* button */
+
+button{
+margin-top:35px;
+padding:14px 36px;
+border:none;
+border-radius:40px;
+background:#5F9598;
+color:#061E29;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#F3F4F4;
+}
+
+h1{
+color:#5F9598;
+font-size:34px;
+}
+
+/* FIREWORK CANVAS */
+
+#fireworks{
+position:absolute;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="constellation"></canvas>
+<canvas id="fireworks"></canvas>
+
+<audio autoplay loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_1d4a2e8c55.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Section 1 -->
+
+<div class="section active" id="s1">
+
+<div class="emoji">😋</div>
+
+<h1>A Little Letter ✨</h1>
+
+<p>Someone left something for you among the stars...</p>
+
+<div class="envelope" onclick="openLetter()"></div>
+
+</div>
+
+<!-- Section 2 -->
+
+<div class="section" id="s2" onclick="spark(event)">
+
+<h1></h1>
+
+<p class="typing" id="typingText"></p>
+
+<button onclick="next(3)">Next</button>
+
+</div>
+
+<!-- Section 3 -->
+
+<div class="section" id="s3" onclick="spark(event)">
+
+    <h1>😎🔆</h1>
+
+<p>
+i still want to know you better and u r someone unique and special to me and i hope we can create more memories together in the future and i hope u have a blast on ur birthday and may all ur wishes come true and may this year be the best one yet for u
+</p>
+
+<button onclick="next(4)">Next</button>
+
+</div>
+
+<!-- Section 4 (FINAL MESSAGE UPDATED) -->
+
+<div class="section" id="s4" onclick="spark(event)">
+
+<h1>Happy Birthday Ananya 😋 </h1>
+
+<p>
+May your life shine brighter than the stars tonight.<br>
+And may every dream you have slowly become reality.
+</p>
+
+</div>
+
+<script>
+
+/* envelope */
+
+function openLetter(){
+document.querySelector(".envelope").classList.add("open");
+setTimeout(()=>{
+next(2);
+typeMessage();
+},600);
+}
+
+/* section change */
+
+function next(num){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById("s"+num).classList.add("active");
+
+if(num===4){startFireworks();}
+}
+
+/* typing */
+
+let msg="I hope today gives you moments that become beautiful memories.";
+
+function typeMessage(){
+
+let i=0;
+let text=document.getElementById("typingText");
+
+function typing(){
+if(i<msg.length){
+text.innerHTML+=msg.charAt(i);
+i++;
+setTimeout(typing,55);
+}
+}
+
+typing();
+}
+
+/* spark burst */
+
+function spark(e){
+
+for(let i=0;i<40;i++){
+
+let star=document.createElement("div");
+
+star.className="spark";
+
+let x=(Math.random()-0.5)*300+"px";
+let y=(Math.random()-0.5)*300+"px";
+
+star.style.left=e.clientX+"px";
+star.style.top=e.clientY+"px";
+
+star.style.setProperty("--x",x);
+star.style.setProperty("--y",y);
+
+document.body.appendChild(star);
+
+setTimeout(()=>{
+star.remove();
+},800);
+
+}
+
+}
+
+/* stars */
+
+let stars=[];
+
+for(let i=0;i<180;i++){
+
+let star=document.createElement("div");
+
+star.className="star";
+
+let x=Math.random()*window.innerWidth;
+let y=Math.random()*window.innerHeight;
+
+star.style.left=x+"px";
+star.style.top=y+"px";
+
+document.body.appendChild(star);
+
+stars.push({x:x,y:y});
+
+}
+
+/* glow stars */
+
+for(let i=0;i<35;i++){
+
+let star=document.createElement("div");
+
+star.className="glowStar";
+
+star.style.left=Math.random()*window.innerWidth+"px";
+star.style.top=Math.random()*window.innerHeight+"px";
+
+document.body.appendChild(star);
+
+}
+
+/* shooting stars */
+
+for(let i=0;i<6;i++){
+
+let s=document.createElement("div");
+
+s.className="shooting";
+
+s.style.left=Math.random()*window.innerWidth+"px";
+s.style.top=Math.random()*window.innerHeight+"px";
+
+s.style.animationDelay=Math.random()*6+"s";
+
+document.body.appendChild(s);
+
+}
+
+/* constellation */
+
+let canvas=document.getElementById("constellation");
+let ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+function drawLines(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+for(let i=0;i<stars.length;i++){
+
+for(let j=i+1;j<stars.length;j++){
+
+let dx=stars[i].x-stars[j].x;
+let dy=stars[i].y-stars[j].y;
+
+let dist=Math.sqrt(dx*dx+dy*dy);
+
+if(dist<120){
+
+ctx.strokeStyle="rgba(95,149,152,0.2)";
+ctx.beginPath();
+ctx.moveTo(stars[i].x,stars[i].y);
+ctx.lineTo(stars[j].x,stars[j].y);
+ctx.stroke();
+
+}
+
+}
+
+}
+
+}
+
+drawLines();
+
+/* parallax */
+
+document.addEventListener("mousemove",e=>{
+
+let x=e.clientX/window.innerWidth;
+let y=e.clientY/window.innerHeight;
+
+document.querySelectorAll(".star,.glowStar").forEach(star=>{
+
+let speed=10;
+
+star.style.transform=`translate(${x*speed}px,${y*speed}px)`;
+
+});
+
+});
+
+/* fireworks */
+
+let fireCanvas=document.getElementById("fireworks");
+let fctx=fireCanvas.getContext("2d");
+
+fireCanvas.width=window.innerWidth;
+fireCanvas.height=window.innerHeight;
+
+let particles=[];
+
+function startFireworks(){
+
+setInterval(()=>{
+
+let x=Math.random()*fireCanvas.width;
+let y=Math.random()*fireCanvas.height/2;
+
+for(let i=0;i<80;i++){
+
+particles.push({
+x:x,
+y:y,
+vx:(Math.random()-0.5)*6,
+vy:(Math.random()-0.5)*6,
+life:100
+});
+
+}
+
+},800);
+
+animateFireworks();
+}
+
+function animateFireworks(){
+
+requestAnimationFrame(animateFireworks);
+
+fctx.fillStyle="rgba(0,0,0,0.2)";
+fctx.fillRect(0,0,fireCanvas.width,fireCanvas.height);
+
+particles.forEach((p,i)=>{
+
+p.x+=p.vx;
+p.y+=p.vy;
+p.life--;
+
+fctx.fillStyle="white";
+fctx.fillRect(p.x,p.y,2,2);
+
+if(p.life<=0)particles.splice(i,1);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
